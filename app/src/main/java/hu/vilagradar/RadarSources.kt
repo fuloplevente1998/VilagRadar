@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
@@ -57,8 +58,9 @@ class RadarSources {
     suspend fun fetch(): RadarData = coroutineScope {
         val now = Instant.now()
         val gdelt = async(Dispatchers.IO) {
-            // Sequence requests to the DOC API so an individual client stays within its rate limit.
-            gdeltQueries.map { (category, query) ->
+            gdeltQueries.mapIndexed { index, (category, query) ->
+                // The DOC API asks clients to leave at least five seconds between requests.
+                if (index > 0) delay(5_000)
                 attempt { gdeltArticles(query, category) }
             }
         }
