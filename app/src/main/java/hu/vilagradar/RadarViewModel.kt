@@ -83,9 +83,12 @@ class RadarViewModel(app: Application) : AndroidViewModel(app) {
                 val history = (if (point == null) current.history else current.history + point)
                     .filter { it.time >= latest.time.minus(7, ChronoUnit.DAYS) }.takeLast(400)
                 val cached = current.data
+                val latestSymbols = latest.quotes.mapTo(mutableSetOf()) { it.symbol }
                 val data = latest.copy(
                     time = if (measurement == null) cached?.time ?: latest.time else latest.time,
-                    headlines = if (measurement == null) cached?.headlines.orEmpty() else latest.headlines
+                    headlines = if (measurement == null) cached?.headlines.orEmpty() else latest.headlines,
+                    quotes = latest.quotes + cached?.quotes.orEmpty().filterNot { it.symbol in latestSymbols }
+                        .map { it.copy(cached = true) }
                 )
                 updateAndStore {
                     it.copy(data = data, history = history, alerts = (listOfNotNull(alert) + it.alerts).take(100),
@@ -144,7 +147,8 @@ private class RadarStore(app: Application) {
             }
             val quotes = item.optJSONArray("quotes").items().map { quote ->
                 Quote(quote.getString("symbol"), quote.getString("title"), quote.getDouble("amount"),
-                    quote.getString("currency"), quote.optDouble("change").takeIf(Double::isFinite), quote.time("asOf"))
+                    quote.getString("currency"), quote.optDouble("change").takeIf(Double::isFinite), quote.time("asOf"),
+                    quote.optBoolean("cached"))
             }
             val markets = item.optJSONArray("markets").items().map { market ->
                 Market(market.getString("title"), market.getString("question"), market.getDouble("percent"),
@@ -172,7 +176,8 @@ private class RadarStore(app: Application) {
             val articles = JSONArray(data.headlines.map { JSONObject().put("title", it.title).put("url", it.url)
                 .put("source", it.source).put("time", it.time?.toEpochMilli()).put("category", it.category.name).put("edition", it.edition) })
             val quotes = JSONArray(data.quotes.map { JSONObject().put("symbol", it.symbol).put("title", it.title)
-                .put("amount", it.amount).put("currency", it.currency).put("change", it.change).put("asOf", it.asOf?.toEpochMilli()) })
+                .put("amount", it.amount).put("currency", it.currency).put("change", it.change)
+                .put("asOf", it.asOf?.toEpochMilli()).put("cached", it.cached) })
             val markets = JSONArray(data.markets.map { JSONObject().put("title", it.title).put("question", it.question)
                 .put("percent", it.percent).put("url", it.url).put("close", it.close?.toEpochMilli()).put("volume", it.volume) })
             root.put("data", JSONObject().put("time", data.time.toEpochMilli()).put("headlines", articles)
