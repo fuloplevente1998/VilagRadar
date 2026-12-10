@@ -21,7 +21,7 @@ Az APK az `app/build/outputs/apk/debug/app-debug.apk` útvonalon készül. A min
 | [Polymarket Gamma](https://docs.polymarket.com/api-reference/search/search-markets-events-and-profiles) | Négy témakör keresése. A keresési válaszból a témába illő, nyitott, Igen/Nem piacok közül a legnagyobb forgalmú kerül a képernyőre, a tényleges piaci kérdéssel. |
 | Yahoo Finance | BNO, GLD, ITA, FXE, valamint USA, Európa, Japán, Hongkong, India, Brazília, Dél-Afrika és Ausztrália piaci mutatói a nyilvános, változható chart-végpontról. Az app megjeleníti az árfolyam idejét. |
 
-Az adatforrások kulcs nélkül kérhetők le. A szolgáltatások időnként hibát vagy üres találatot adhatnak. Az app jelzi a forráshibát, a rendelkezésre álló adatokat megmutatja, teljes hírkieséskor pedig a korábbi mérést korábbiként jelöli. Első sikeres hírlekérés előtt a mérők üres állapotban maradnak.
+Az adatforrások kulcs nélkül kérhetők le. A szolgáltatások időnként hibát vagy üres találatot adhatnak. Az app jelzi a forráshibát, a rendelkezésre álló adatokat megmutatja, és megjelöli a korábbi mérést vagy árfolyamot, ha a friss lekérés sikertelen. Első sikeres hírlekérés előtt a mérők üres állapotban maradnak.
 
 ## A pontozás és a riasztások
 
