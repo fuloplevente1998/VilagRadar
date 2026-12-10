@@ -33,7 +33,8 @@ internal fun MarketsPanel(data: RadarData?, open: (String) -> Unit) = CardPanel 
             Caption("${if (change > 0) "+" else ""}${decimal(change)}%", if (change > 0) Yellow else Green)
             Bar(abs(change) * 100 / scale, if (change > 0) Yellow else Green)
         }
-        quote.asOf?.let { Caption(date(it)) }
+        val stamp = listOfNotNull(quote.asOf?.let(::date), "Korábbi árfolyam".takeIf { quote.cached })
+        if (stamp.isNotEmpty()) Caption(stamp.joinToString(" · "), if (quote.cached) Yellow else Muted)
     }
     if (quotes.isNotEmpty()) Caption("ETF-proxyk és nemzetközi tőzsdeindexek · Yahoo Finance")
     HorizontalDivider(color = Line)
