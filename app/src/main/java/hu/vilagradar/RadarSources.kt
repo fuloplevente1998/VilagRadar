@@ -6,6 +6,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.json.JSONArray
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
@@ -67,8 +69,9 @@ class RadarSources {
         val news = newsQueries.map { query ->
             async(Dispatchers.IO) { attempt { rssArticles(query) } }
         }
+        val quoteRequests = Semaphore(6)
         val quotes = quoteSymbols.map { (symbol, title) ->
-            async(Dispatchers.IO) { attempt { quote(symbol, title) } }
+            async(Dispatchers.IO) { quoteRequests.withPermit { attempt { quote(symbol, title) } } }
         }
         val markets = marketTopics.map { topic ->
             async(Dispatchers.IO) { attempt { market(topic, now) } }
@@ -161,8 +164,12 @@ class RadarSources {
 
     private fun quote(symbol: String, title: String): Quote {
         val query = "/v8/finance/chart/${URLEncoder.encode(symbol, "UTF-8")}?range=5d&interval=1d"
-        val root = attempt { JSONObject(read("https://query1.finance.yahoo.com$query")) }
-            .getOrElse { JSONObject(read("https://query2.finance.yahoo.com$query")) }
+        return attempt { parseQuote(read("https://query1.finance.yahoo.com$query"), symbol, title) }
+            .getOrElse { parseQuote(read("https://query2.finance.yahoo.com$query"), symbol, title) }
+    }
+
+    private fun parseQuote(response: String, symbol: String, title: String): Quote {
+        val root = JSONObject(response)
         val item = root.getJSONObject("chart").getJSONArray("result").getJSONObject(0)
         val meta = item.getJSONObject("meta")
         val now = meta.getDouble("regularMarketPrice").takeIf { it.isFinite() && it > 0 }
