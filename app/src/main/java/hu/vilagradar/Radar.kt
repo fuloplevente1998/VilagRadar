@@ -26,7 +26,7 @@ data class Headline(
 )
 
 data class Quote(val symbol: String, val title: String, val amount: Double, val currency: String,
-    val change: Double?, val asOf: Instant?)
+    val change: Double?, val asOf: Instant?, val cached: Boolean = false)
 data class Market(val title: String, val question: String, val percent: Double,
     val url: String?, val close: Instant?, val volume: Double)
 data class Signal(val title: String, val evidence: List<Headline>)
